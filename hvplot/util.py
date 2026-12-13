@@ -764,6 +764,14 @@ def process_xarray(
             groupby = [
                 d for d in index_dims if d not in (x, y) and d not in dims and d not in other_dims
             ]
+        # HoloViews needs 1D coordinates to have the same name as their dimension
+        data = data.swap_dims(
+            {
+                data[c].dims[0]: c
+                for c in (x, y)
+                if c in data.coords and data[c].ndim == 1 and c not in data.dims
+            }
+        )
     else:
         if use_dask:
             data = dataset.to_dask_dataframe()

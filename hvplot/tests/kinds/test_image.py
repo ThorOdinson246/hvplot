@@ -69,3 +69,13 @@ def test_img_dataarray_groupby_infers_correct_other_dims():
     img = DA_IMG_BY_TIME.hvplot(groupby='time')
     assert_element_equal(img[0], Image(DA_IMG_BY_TIME[0], ['lon', 'lat'], ['value']))
     assert_element_equal(img[1], Image(DA_IMG_BY_TIME[1], ['lon', 'lat'], ['value']))
+
+
+@pytest.mark.parametrize('y', [None, 'lat'])
+def test_img_coord_name_differs_from_dim_name(y):
+    data = np.arange(6).reshape(2, 3)
+    da = xr.DataArray(
+        data, coords={'lat': ('row', [0, 1]), 'lon': [0, 1, 2]}, dims=['row', 'lon'], name='value'
+    )
+    plot = da.hvplot.image(x='lon' if y else None, y=y)
+    assert_element_equal(plot, Image(([0, 1, 2], [0, 1], data), ['lon', 'lat'], ['value']))
